@@ -302,3 +302,9 @@ Now the demo should be accessible at [localhost:5173](http://localhost:5173).
 This is an alternative to calling `npm start`, but it
 does not have some feature such as auto-reload
 on edit.
+
+### Credits
+
+Created by Alexander Bentkamp and Jon Eugster.
+
+As of 2026, this package entered maintenance mode and is maintained by the Lean FRO.
