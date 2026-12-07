@@ -1,12 +1,13 @@
 import 'vscode/localExtensionHost'
 import { RegisterExtensionResult, WebSocketConfigOptionsUrl } from 'monaco-editor-wrapper'
 import { LeanClientProvider } from './vscode-lean4/vscode-lean4/src/utils/clientProvider'
-import { Uri, workspace, ExtensionContext } from 'vscode'
+import { Uri, workspace } from 'vscode'
 import { InfoProvider } from './vscode-lean4/vscode-lean4/src/infoview'
 import { AbbreviationFeature } from './vscode-lean4/vscode-lean4/src/abbreviation/AbbreviationFeature'
 import { LeanTaskGutter } from './vscode-lean4/vscode-lean4/src/taskgutter'
 import { IFrameInfoWebviewFactory } from './infowebview'
 import { setupMonacoClient } from './monacoleanclient'
+import { LocalStorageMemento } from './memento'
 import { initialize, getService, IThemeService, IConfigurationService } from 'vscode/services'
 import getConfigurationServiceOverride from '@codingame/monaco-vscode-configuration-service-override'
 import getTextmateServiceOverride from '@codingame/monaco-vscode-textmate-service-override'
@@ -196,7 +197,12 @@ export type LeanMonacoOptions = {
     this.iframeWebviewFactory = new IFrameInfoWebviewFactory(themeService, configurationService, fontFiles)
     if (this.infoviewEl) this.iframeWebviewFactory.setInfoviewElement(this.infoviewEl)
 
-    this.infoProvider = new InfoProvider(this.clientProvider, {language: 'lean4'} as any, this.iframeWebviewFactory)
+    this.infoProvider = new InfoProvider(
+      this.clientProvider,
+      { language: 'lean4',
+        workspaceState: new LocalStorageMemento('lean4monaco.workspaceState.') } as any,
+      this.iframeWebviewFactory,
+    )
 
     // Wait for all fonts to be loaded
     await Promise.all(fontFiles.map(font => font.load()))
@@ -252,6 +258,8 @@ export type LeanMonacoOptions = {
     extensionFiles.set('/syntaxes/lean4.json', new URL('./vscode-lean4/vscode-lean4/syntaxes/lean4.json', import.meta.url))
     extensionFiles.set('/syntaxes/lean4-markdown.json', new URL('./vscode-lean4/vscode-lean4/syntaxes/lean4-markdown.json', import.meta.url))
     extensionFiles.set('/syntaxes/codeblock.json', new URL('./vscode-lean4/vscode-lean4/syntaxes/codeblock.json', import.meta.url))
+    extensionFiles.set('/media/lean-file-icon-dark.svg', new URL('./vscode-lean4/vscode-lean4/media/lean-file-icon-dark.svg', import.meta.url))
+    extensionFiles.set('/media/lean-file-icon-light.svg', new URL('./vscode-lean4/vscode-lean4/media/lean-file-icon-light.svg', import.meta.url))
     extensionFiles.set('/themes/cobalt2.json', new URL('./themes/cobalt2.json', import.meta.url))
     return extensionFiles
   }
@@ -260,10 +268,10 @@ export type LeanMonacoOptions = {
   protected getExtensionManifest(): IExtensionManifest {
     return {
       ...packageJson,
-      extensionDependencies:
-        // The TOML extension required by Lean isn't needed in lean4monaco's context.
+      extensionPack:
+        // The TOML extension bundled by Lean isn't needed in lean4monaco's context.
         // This override avoids throwing a console error complaining that this extension isn't present.
-        packageJson.extensionDependencies?.filter(dep => dep !== 'tamasfe.even-better-toml'),
+        packageJson.extensionPack?.filter(dep => dep !== 'tombi-toml.tombi'),
       contributes: {
         ...packageJson.contributes as any, 
         configuration: packageJson.contributes.configuration as any, // Apparently `IExtensionContributions.configuration` has type `any`
