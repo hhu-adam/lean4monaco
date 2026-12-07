@@ -46,9 +46,9 @@
     "font:subset": "source scripts/.python/bin/activate && scripts/subset-font.sh"
   },
   "dependencies": {
-    "@leanprover/infoview": "^0.11.0",
-    "@leanprover/infoview-api": "^0.11.0",
-    "@leanprover/unicode-input": "^0.1.10",
+    "@leanprover/infoview": "^0.15.0",
+    "@leanprover/infoview-api": "^0.14.0",
+    "@leanprover/unicode-input": "^0.1.13",
     "import-meta-resolve": "^4.1.0",
     "lodash": "^4.17.21",
     "memfs": "^4.9.3",
@@ -58,6 +58,7 @@
   },
   "devDependencies": {
     "@types/lodash": "^4.17.21",
+    "@types/react": "^18.3.32",
     "@types/semver": "^7.5.8",
     "@types/vscode": "^1.89.0",
     "concurrently": "^9.2.1",

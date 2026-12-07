@@ -10,6 +10,14 @@ export default {
   module: {
     rules: [
       {
+        /* es-module-shims (bundled into @leanprover/infoview/loader) uses native `import()` calls.
+         * Prevent Webpack from rewriting them to `__webpack_require__`. */
+        test: /@leanprover[\\/]infoview[\\/]dist[\\/]loader/,
+        parser: {
+          import: false,
+        },
+      },
+      {
         test: /\.tsx?$/,
         use: [
             {
