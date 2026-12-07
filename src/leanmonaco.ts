@@ -1,7 +1,7 @@
 import 'vscode/localExtensionHost'
 import { RegisterExtensionResult, WebSocketConfigOptionsUrl } from 'monaco-editor-wrapper'
 import { LeanClientProvider } from './vscode-lean4/vscode-lean4/src/utils/clientProvider'
-import { Uri, workspace } from 'vscode'
+import { OutputChannel, Uri, workspace } from 'vscode'
 import { InfoProvider } from './vscode-lean4/vscode-lean4/src/infoview'
 import { AbbreviationFeature } from './vscode-lean4/vscode-lean4/src/abbreviation/AbbreviationFeature'
 import { LeanTaskGutter } from './vscode-lean4/vscode-lean4/src/taskgutter'
@@ -158,12 +158,21 @@ export type LeanMonacoOptions = {
 
     registerLeanEditorProviders({subscriptions: []} as any)
 
-    this.abbreviationFeature = new AbbreviationFeature({} as any)
+    const outputChannel: OutputChannel = {
+      name: 'Lean: Editor',
+      append: () => {},
+      appendLine: () => {},
+      replace: () => {},
+      clear: () => {},
+      show: () => {},
+      hide: () => {},
+      dispose: () => {},
+    }
+
+    this.abbreviationFeature = new AbbreviationFeature(outputChannel)
 
     this.clientProvider = new LeanClientProvider(
-      {
-        appendLine: () => {}
-      } as any,
+      outputChannel,
       setupMonacoClient(this.getWebSocketOptions(options), options.clientOptions)
     )
 
